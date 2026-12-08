@@ -17,7 +17,7 @@ main{max-width:520px;margin:auto}.top{display:flex;justify-content:space-between
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.stat{background:#0e192a;border-radius:15px;padding:14px}.num{font-size:25px;font-weight:750;margin-top:4px}
 .track{height:13px;background:#334155;border-radius:99px;overflow:hidden;margin:18px 0 8px}.fill{height:100%;width:0;background:linear-gradient(90deg,#22c55e,#86efac);border-radius:99px;transition:width .2s}.percent{display:flex;justify-content:space-between;color:#cbd5e1;font-size:13px}
 button{font:inherit;border:0;border-radius:15px;padding:15px 18px;font-weight:750;cursor:pointer}.sell{width:100%;background:#22c55e;color:#052e16;font-size:21px;padding:20px;margin:6px 0 10px;box-shadow:0 6px 0 #15803d}.sell:active{transform:translateY(2px);box-shadow:0 4px 0 #15803d}.secondary{background:#26364e;color:#e2e8f0}.danger{background:#4a2630;color:#fecaca}.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.history{max-height:220px;overflow:auto}.day{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #30415c}.day:last-child{border:0}small{color:#9fb0c8}input{width:85px;background:#0e192a;color:white;border:1px solid #52627b;border-radius:9px;padding:8px;font:inherit}.editrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px}.note{font-size:12px;color:#9fb0c8;line-height:1.7;margin:10px 3px}.install{display:none;width:100%;background:#e2e8f0;color:#0f172a;margin-bottom:12px}
-.batch-sale{display:grid;grid-template-columns:1fr auto;gap:9px;align-items:center;margin:2px 0 14px}.batch-sale input{width:100%;min-width:0;padding:14px;font-size:17px}.batch-sale button{background:#2563eb;color:#fff;padding:14px 16px}.batch-label{color:#cbd5e1;font-size:13px;margin:2px 0 8px}
+.batch-sale{display:grid;grid-template-columns:1fr auto;gap:9px;align-items:center;margin:2px 0 14px}.batch-sale input{width:100%;min-width:0;padding:14px;font-size:17px}.batch-sale button{background:#2563eb;color:#fff;padding:14px 16px}.batch-label{color:#cbd5e1;font-size:13px;margin:2px 0 8px}.money{color:#86efac}.warn{color:#fbbf24}.collect-row{display:grid;grid-template-columns:1fr auto;gap:9px;margin-top:12px}.collect-row input{width:100%;padding:13px;font-size:17px}.collect-row button{background:#16a34a;color:#052e16;padding:13px}.money-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.money-box{background:#0e192a;border-radius:15px;padding:14px}.money-num{font-size:23px;font-weight:800;margin-top:5px}.small-note{font-size:12px;color:#9fb0c8;line-height:1.7;margin-top:10px}
 </style>
 </head>
 <body>
@@ -37,27 +37,56 @@ button{font:inherit;border:0;border-radius:15px;padding:15px 18px;font-weight:75
   <div class="editrow"><span class="label">تعديل الهدف</span><span><input id="goalInput" type="number" min="1" max="1000000" value="950"> <button class="secondary" id="setGoal" style="padding:9px 12px">حفظ</button></span></div>
   <div class="editrow"><span class="label">إضافة كمية إلى الهدف</span><button class="secondary" id="add" style="padding:9px 12px">＋ إضافة</button></div>
  </section>
+ <section class="card" id="financeCard">
+  <strong>الحسابات المالية — عمولة 200 دج للقطعة</strong>
+  <div class="money-grid">
+   <div class="money-box"><div class="label">إجمالي العمولة المكتسبة</div><div class="money-num" id="earned">0 دج</div></div>
+   <div class="money-box"><div class="label">العمولة المقبوضة</div><div class="money-num money" id="received">0 دج</div></div>
+   <div class="money-box"><div class="label">عمولة لم تُقبض بعد</div><div class="money-num warn" id="outstanding">0 دج</div></div>
+   <div class="money-box"><div class="label">القطع التي قُبضت عمولتها</div><div class="money-num" id="paidPieces">0</div></div>
+  </div>
+  <div class="batch-label" style="margin-top:16px">عندما تستلم العمولة، أدخل عدد القطع التي استلمت عمولتها:</div>
+  <div class="collect-row"><input id="collectQty" type="number" inputmode="numeric" min="1" step="1" placeholder="عدد القطع المستلمة"><button id="collectBtn">تسجيل القبض</button></div>
+  <div class="small-note">سيخصم التطبيق الكمية المقبوضة من أقدم المبيعات غير المقبوضة أولاً. تسجيل القبض لا يضيف أرباحاً جديدة؛ بل ينقلها من المستحقات إلى المقبوضات.</div>
+  <div class="history" id="collections" style="margin-top:12px"></div>
+ </section>
  <section class="card"><div style="display:flex;justify-content:space-between;align-items:center"><strong>ملخص المبيعات حسب اليوم</strong><small id="days">0 أيام</small></div><div class="history" id="history" style="margin-top:10px"><div class="label">لم تسجل أي مبيعات بعد.</div></div></section>
  <div class="actions"><button class="danger" id="reset">إعادة ضبط العداد</button><button class="secondary" id="backup">نسخ احتياطي كامل</button></div>
  <p class="note">يحفظ التطبيق بياناتك تلقائياً على هذا الهاتف. صدّر نسخة احتياطية بانتظام، ولا تمسح بيانات التطبيق أو المتصفح. النسخة الاحتياطية الكاملة تحفظ الهدف وسجل كل عملية.</p>
 </main>
 <script>
 const KEY='objectif950_pwa_v1';let state;
-try{state=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){state=null}
-if(!state||!Array.isArray(state.events))state={goal:950,sold:0,events:[]};
+try{
+ state=JSON.parse(localStorage.getItem(KEY)||'null');
+ // Importer automatiquement les anciennes données de l'application si cette version est la première à être ouverte.
+ if(!state){
+  for(const oldKey of ['objective950_tracker_v1','objectif_vente_950_v1']){
+   try{const oldState=JSON.parse(localStorage.getItem(oldKey)||'null');if(oldState&&Array.isArray(oldState.events)){state=oldState;break}}catch(e){}
+  }
+ }
+}catch(e){state=null}
+if(!state||!Array.isArray(state.events))state={goal:950,sold:0,events:[],collections:[]};
+if(!Array.isArray(state.collections))state.collections=[];
+state.events.forEach(e=>{if(!Number.isFinite(Number(e.collectedQty)))e.collectedQty=0});
+state.sold=state.events.reduce((sum,e)=>sum+(Number(e.qty)||0),0);
+try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
 const $=id=>document.getElementById(id);
 function persist(){localStorage.setItem(KEY,JSON.stringify(state));render()}
 function dateKey(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function render(){const rem=Math.max(0,state.goal-state.sold),p=state.goal?Math.min(100,state.sold/state.goal*100):0;
 $('remaining').textContent=rem.toLocaleString('en-US');$('sold').textContent=state.sold.toLocaleString('en-US');$('percent').textContent=Math.round(p)+'%';$('pct').textContent=Math.round(p)+'% من الهدف';$('goalText').textContent='الهدف: '+state.goal.toLocaleString('en-US');$('fill').style.width=p+'%';$('goalInput').value=state.goal;
 const by={};state.events.forEach(e=>by[e.date]=(by[e.date]||0)+e.qty);const keys=Object.keys(by).sort().reverse();$('days').textContent=keys.length+' أيام';$('history').innerHTML=keys.length?keys.map(k=>`<div class="day"><span>${k}</span><strong>+${by[k]} قطعة</strong></div>`).join(''):'<div class="label">لم تسجل أي مبيعات بعد.</div>';
+const totalPieces=state.events.reduce((a,e)=>a+(Number(e.qty)||0),0),paidPieces=state.events.reduce((a,e)=>a+(Number(e.collectedQty)||0),0),earned=totalPieces*200,received=paidPieces*200;
+$('earned').textContent=earned.toLocaleString('en-US')+' دج';$('received').textContent=received.toLocaleString('en-US')+' دج';$('outstanding').textContent=(earned-received).toLocaleString('en-US')+' دج';$('paidPieces').textContent=paidPieces.toLocaleString('en-US');
+$('collections').innerHTML=state.collections.length?state.collections.slice().reverse().map(c=>`<div class="day"><span>${c.date} — قبض ${c.qty} قطعة</span><strong class="money">+${(c.qty*200).toLocaleString('en-US')} دج</strong></div>`).join(''):'<div class="label">لا توجد عمليات قبض مسجلة بعد.</div>';
 $('sell').disabled=rem===0;$('sell').style.opacity=rem===0?'.45':'1'}
 $('sell').onclick=()=>{if(state.sold>=state.goal)return;state.sold++;state.events.push({date:dateKey(),qty:1,at:new Date().toISOString()});persist()};
 $('batchSell').onclick=()=>{const n=Number($('batchQty').value);const remaining=Math.max(0,state.goal-state.sold);if(!Number.isInteger(n)||n<1){alert('أدخل عدداً صحيحاً أكبر من صفر.');return}if(n>remaining){alert('الكمية المدخلة أكبر من المتبقي لتحقيق الهدف ('+remaining+' قطعة).');return}state.sold+=n;state.events.push({date:dateKey(),qty:n,at:new Date().toISOString()});$('batchQty').value='';persist()};
-$('undo').onclick=()=>{if(!state.events.length){alert('لا توجد عملية بيع للتراجع عنها.');return}const last=state.events.pop();state.sold=Math.max(0,state.sold-(Number(last.qty)||1));persist()};
+$('undo').onclick=()=>{if(!state.events.length){alert('لا توجد عملية بيع للتراجع عنها.');return}const last=state.events[state.events.length-1];if((Number(last.collectedQty)||0)>0){alert('لا يمكن التراجع عن هذه العملية لأن جزءاً من عمولتها تم قبضه.');return}state.events.pop();state.sold=Math.max(0,state.sold-(Number(last.qty)||1));persist()};
+$('collectBtn').onclick=()=>{const n=Number($('collectQty').value);const outstandingPieces=state.events.reduce((a,e)=>a+(Number(e.qty)||0)-(Number(e.collectedQty)||0),0);if(!Number.isInteger(n)||n<1){alert('أدخل عدداً صحيحاً أكبر من صفر.');return}if(n>outstandingPieces){alert('العدد أكبر من القطع التي لم تُقبض عمولتها بعد ('+outstandingPieces+' قطعة).');return}let left=n;for(const e of state.events){const due=(Number(e.qty)||0)-(Number(e.collectedQty)||0);if(due>0&&left>0){const take=Math.min(due,left);e.collectedQty=(Number(e.collectedQty)||0)+take;left-=take}}state.collections.push({date:dateKey(),qty:n,at:new Date().toISOString()});$('collectQty').value='';persist()};
 $('setGoal').onclick=()=>{let n=Number($('goalInput').value);if(!Number.isInteger(n)||n<1){alert('أدخل هدفاً صحيحاً.');return}state.goal=n;persist()};
 $('add').onclick=()=>{let n=Number(prompt('كم قطعة تريد إضافتها إلى الهدف؟'));if(Number.isInteger(n)&&n>0){state.goal+=n;persist()}};
-$('reset').onclick=()=>{if(confirm('سيتم مسح كل المبيعات وإعادة الهدف إلى 950. هل أنت متأكد؟')){state={goal:950,sold:0,events:[]};persist()}};
+$('reset').onclick=()=>{if(confirm('سيتم مسح كل المبيعات وإعادة الهدف إلى 950. هل أنت متأكد؟')){state={goal:950,sold:0,events:[],collections:[]};persist()}};
 function download(name,content,type){const a=document.createElement('a');const u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 $('export').onclick=()=>{const totals=state.events.reduce((a,e)=>(a[e.date]=(a[e.date]||0)+e.qty,a),{});const rows=[['التاريخ','عدد القطع المباعة'],...Object.entries(totals).sort()];download('sales-history.csv','\uFEFF'+rows.map(r=>r.join(',')).join('\n'),'text/csv;charset=utf-8')};
 $('backup').onclick=()=>download('objectif-vente-backup.json',JSON.stringify(state,null,2),'application/json');
