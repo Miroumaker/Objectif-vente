@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<meta name="description" content="عداد لمتابعة هدف المبيعات اليومي والإجمالي">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>متابعة أوبجيكتيف البيع</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:#f8fafc;background:#0b1220}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(160deg,#172554,#0b1220 55%);padding:calc(18px + env(safe-area-inset-top)) 14px calc(22px + env(safe-area-inset-bottom))}
+main{max-width:520px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;margin:8px 2px 22px}h1{font-size:23px;margin:0}.sub{color:#b8c4d8;font-size:13px;margin-top:5px}
+.card{background:#172235;border:1px solid #30415c;border-radius:22px;padding:20px;margin-bottom:14px;box-shadow:0 12px 32px #0003}.label{color:#b8c4d8;font-size:14px}.big{font-size:64px;font-weight:800;line-height:1.15;letter-spacing:-2px;margin:8px 0}.unit{font-size:16px;color:#cbd5e1;font-weight:500}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.stat{background:#0e192a;border-radius:15px;padding:14px}.num{font-size:25px;font-weight:750;margin-top:4px}
+.track{height:13px;background:#334155;border-radius:99px;overflow:hidden;margin:18px 0 8px}.fill{height:100%;width:0;background:linear-gradient(90deg,#22c55e,#86efac);border-radius:99px;transition:width .2s}.percent{display:flex;justify-content:space-between;color:#cbd5e1;font-size:13px}
+button{font:inherit;border:0;border-radius:15px;padding:15px 18px;font-weight:750;cursor:pointer}.sell{width:100%;background:#22c55e;color:#052e16;font-size:21px;padding:20px;margin:6px 0 10px;box-shadow:0 6px 0 #15803d}.sell:active{transform:translateY(2px);box-shadow:0 4px 0 #15803d}.secondary{background:#26364e;color:#e2e8f0}.danger{background:#4a2630;color:#fecaca}.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.history{max-height:220px;overflow:auto}.day{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #30415c}.day:last-child{border:0}small{color:#9fb0c8}input{width:85px;background:#0e192a;color:white;border:1px solid #52627b;border-radius:9px;padding:8px;font:inherit}.editrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px}.note{font-size:12px;color:#9fb0c8;line-height:1.7;margin:10px 3px}.install{display:none;width:100%;background:#e2e8f0;color:#0f172a;margin-bottom:12px}
+</style>
+</head>
+<body>
+<main>
+ <div class="top"><div><h1>متابعة أوبجيكتيف البيع</h1><div class="sub">عداد مبيعات — الهدف 950 قطعة</div></div><div style="font-size:28px">📦</div></div>
+ <button class="install" id="install">تثبيت التطبيق على الهاتف</button>
+ <section class="card">
+  <div class="label">الكمية المتبقية لتحقيق الهدف</div><div class="big" id="remaining">950</div><div class="unit">قطعة متبقية</div>
+  <div class="track"><div class="fill" id="fill"></div></div><div class="percent"><span id="pct">0% من الهدف</span><span id="goalText">الهدف: 950</span></div>
+  <div class="stats"><div class="stat"><div class="label">إجمالي المبيعات</div><div class="num" id="sold">0</div></div><div class="stat"><div class="label">نسبة الإنجاز</div><div class="num" id="percent">0%</div></div></div>
+ </section>
+ <section class="card">
+  <button class="sell" id="sell">＋ بيع قطعة واحدة</button>
+  <div class="actions"><button class="secondary" id="undo">↶ تراجع عن آخر بيع</button><button class="secondary" id="export">⬇ تصدير سجل المبيعات</button></div>
+  <div class="editrow"><span class="label">تعديل الهدف</span><span><input id="goalInput" type="number" min="1" max="1000000" value="950"> <button class="secondary" id="setGoal" style="padding:9px 12px">حفظ</button></span></div>
+  <div class="editrow"><span class="label">إضافة كمية إلى الهدف</span><button class="secondary" id="add" style="padding:9px 12px">＋ إضافة</button></div>
+ </section>
+ <section class="card"><div style="display:flex;justify-content:space-between;align-items:center"><strong>ملخص المبيعات حسب اليوم</strong><small id="days">0 أيام</small></div><div class="history" id="history" style="margin-top:10px"><div class="label">لم تسجل أي مبيعات بعد.</div></div></section>
+ <div class="actions"><button class="danger" id="reset">إعادة ضبط العداد</button><button class="secondary" id="backup">نسخ احتياطي كامل</button></div>
+ <p class="note">يحفظ التطبيق بياناتك تلقائياً على هذا الهاتف. صدّر نسخة احتياطية بانتظام، ولا تمسح بيانات التطبيق أو المتصفح. النسخة الاحتياطية الكاملة تحفظ الهدف وسجل كل عملية.</p>
+</main>
+<script>
+const KEY='objectif950_pwa_v1';let state;
+try{state=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){state=null}
+if(!state||!Array.isArray(state.events))state={goal:950,sold:0,events:[]};
+const $=id=>document.getElementById(id);
+function persist(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+function dateKey(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+function render(){const rem=Math.max(0,state.goal-state.sold),p=state.goal?Math.min(100,state.sold/state.goal*100):0;
+$('remaining').textContent=rem.toLocaleString('en-US');$('sold').textContent=state.sold.toLocaleString('en-US');$('percent').textContent=Math.round(p)+'%';$('pct').textContent=Math.round(p)+'% من الهدف';$('goalText').textContent='الهدف: '+state.goal.toLocaleString('en-US');$('fill').style.width=p+'%';$('goalInput').value=state.goal;
+const by={};state.events.forEach(e=>by[e.date]=(by[e.date]||0)+e.qty);const keys=Object.keys(by).sort().reverse();$('days').textContent=keys.length+' أيام';$('history').innerHTML=keys.length?keys.map(k=>`<div class="day"><span>${k}</span><strong>+${by[k]} قطعة</strong></div>`).join(''):'<div class="label">لم تسجل أي مبيعات بعد.</div>';
+$('sell').disabled=rem===0;$('sell').style.opacity=rem===0?'.45':'1'}
+$('sell').onclick=()=>{if(state.sold>=state.goal)return;state.sold++;state.events.push({date:dateKey(),qty:1,at:new Date().toISOString()});persist()};
+$('undo').onclick=()=>{if(!state.events.length){alert('لا توجد عملية بيع للتراجع عنها.');return}state.events.pop();state.sold=Math.max(0,state.sold-1);persist()};
+$('setGoal').onclick=()=>{let n=Number($('goalInput').value);if(!Number.isInteger(n)||n<1){alert('أدخل هدفاً صحيحاً.');return}state.goal=n;persist()};
+$('add').onclick=()=>{let n=Number(prompt('كم قطعة تريد إضافتها إلى الهدف؟'));if(Number.isInteger(n)&&n>0){state.goal+=n;persist()}};
+$('reset').onclick=()=>{if(confirm('سيتم مسح كل المبيعات وإعادة الهدف إلى 950. هل أنت متأكد؟')){state={goal:950,sold:0,events:[]};persist()}};
+function download(name,content,type){const a=document.createElement('a');const u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+$('export').onclick=()=>{const totals=state.events.reduce((a,e)=>(a[e.date]=(a[e.date]||0)+e.qty,a),{});const rows=[['التاريخ','عدد القطع المباعة'],...Object.entries(totals).sort()];download('sales-history.csv','\uFEFF'+rows.map(r=>r.join(',')).join('\n'),'text/csv;charset=utf-8')};
+$('backup').onclick=()=>download('objectif-vente-backup.json',JSON.stringify(state,null,2),'application/json');
+let installPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('install').style.display='block'});
+$('install').onclick=async()=>{if(!installPrompt){alert('من قائمة Chrome اختر تثبيت التطبيق أو إضافة إلى الشاشة الرئيسية.');return}installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('install').style.display='none'};
+if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+render();
+</script>
+</body></html>
